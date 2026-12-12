@@ -19,22 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release-identity:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Require the exact validated release tag and source
-        env:
-          REQUESTED_VERSION: ${{ inputs.version }}
-        run: bash scripts/ci/check-release-identity.sh
   images:
-    needs: release-identity
     uses: abhi1693/actions/.github/workflows/container-images.yml@v1
     permissions:
       contents: read
@@ -42,9 +27,11 @@ jobs:
       id-token: write
       attestations: write
     with:
+      enable-cache: true
       manifest: .github/images.json
       version-file: release.json
       version: ${{ inputs.version }}
+      release-tag-policy: semver
       publish: true
       amd64-runner: ubuntu-24.04
       arm64-runner: ubuntu-24.04-arm
